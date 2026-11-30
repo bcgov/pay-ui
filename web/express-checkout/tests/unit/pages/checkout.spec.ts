@@ -40,6 +40,9 @@ vi.mock('~/composables/useAccount', () => ({
 const { navigateTo } = vi.hoisted(() => ({ navigateTo: vi.fn() }))
 mockNuxtImport('navigateTo', () => navigateTo)
 
+const { getFeatureFlag } = vi.hoisted(() => ({ getFeatureFlag: vi.fn() }))
+mockNuxtImport('useConnectLaunchDarkly', () => () => ({ getFeatureFlag }))
+
 function invoice(overrides: Partial<PayInvoice> = {}): PayInvoice {
   return { id: 100, total: 25, paymentMethod: 'DIRECT_PAY', ...overrides }
 }
@@ -75,6 +78,7 @@ describe('checkout.vue — EFT', () => {
     getOrgAuthorizations.mockReset().mockResolvedValue({ roles: [] })
     updateOrgToOnlineBanking.mockReset()
     navigateTo.mockReset()
+    getFeatureFlag.mockReset().mockResolvedValue(false)
   })
 
   it('shows only the EFT option when the account is EFT-bound, even though the invoice is not', async () => {
@@ -139,5 +143,33 @@ describe('checkout.vue — EFT', () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.text()).toContain('boom')
+  })
+})
+
+describe('checkout.vue — online banking flag', () => {
+  beforeEach(() => {
+    usePaymentLinkStore().$reset()
+    getAccountPaymentInfo.mockReset()
+    getOrgAuthorizations.mockReset().mockResolvedValue({ roles: [] })
+  })
+
+  it('hides online banking and falls back to credit card when the disable flag is on', async () => {
+    getFeatureFlag.mockReset().mockResolvedValue(true)
+    seed({ paymentMethod: 'ONLINE_BANKING' }, { id: 1, paymentMethod: 'ONLINE_BANKING' })
+
+    const wrapper = await mountCheckout()
+
+    expect(wrapper.text()).toContain('Credit Card')
+    expect(wrapper.text()).not.toContain('Online Banking')
+    expect(usePaymentLinkStore().paymentMethod).toBe('DIRECT_PAY')
+  })
+
+  it('shows online banking when the disable flag is off or not defined', async () => {
+    getFeatureFlag.mockReset().mockResolvedValue(false)
+    seed({ paymentMethod: 'DIRECT_PAY' }, { id: 1, paymentMethod: 'DIRECT_PAY' })
+
+    const wrapper = await mountCheckout()
+
+    expect(wrapper.text()).toContain('Online Banking')
   })
 })
