@@ -21,6 +21,9 @@ const payLink = usePayLink()
 const pad = usePadAccountState()
 const { handoff } = useCcHandoff()
 const { updateOrgToOnlineBanking, getAccountPaymentInfo } = useAccount()
+const { getFeatureFlag } = useConnectLaunchDarkly()
+
+const showOnlineBanking = ref(false)
 
 definePageMeta({
   layout: 'connect-auth',
@@ -119,6 +122,8 @@ onMounted(async () => {
   if (!isEftOnly.value && accountMethod && LISTED_METHODS.includes(accountMethod)) {
     method.value = accountMethod
   }
+  showOnlineBanking.value = !(await getFeatureFlag('disable-express-checkout-online-banking', false, 'await'))
+  if (!showOnlineBanking.value && method.value === 'ONLINE_BANKING') { method.value = 'DIRECT_PAY' }
 })
 
 const canSubmit = computed(() => {
@@ -236,6 +241,7 @@ async function submit() {
             />
 
             <CheckoutPaymentMethodCard
+              v-if="showOnlineBanking"
               v-model="method"
               value="ONLINE_BANKING"
               icon="i-mdi-currency-usd"
