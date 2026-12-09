@@ -21,7 +21,7 @@
  */
 
 // @ts-check
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -48,7 +48,11 @@ export default defineConfig({
   use: {
     baseURL: process.env.TRANSACTIONS_URL || 'https://pay-web-test.web.app/transactions',
     trace: 'on-first-retry',
-    headless: true,
+    headless: !!process.env.CI,
+    launchOptions: {
+      args: ['--start-maximized']
+    },
+    viewport: null,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure'
   },
@@ -56,7 +60,8 @@ export default defineConfig({
   projects: [
     {
       use: {
-        ...devices['Desktop Chrome'],
+        browserName: 'chromium',
+        viewport: null,
         storageState: path.join(
           __dirname,
           (process.env.LOGIN_TYPE || 'idir').toLowerCase() === 'bcsc' ? '.auth-bcsc.json' : '.auth-idir.json'

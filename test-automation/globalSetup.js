@@ -35,8 +35,10 @@ function loadEnvironmentConfig() {
   console.log(`Global setup: Loading environment '${envName}'`)
 
   // Always load the env file first so all variables are available
+  // Load defaults from the env file without overwriting values already supplied
+  // explicitly by the shell or CI (for example LOGIN_TYPE=idir).
   if (fs.existsSync(envFilePath)) {
-    dotenv.config({ path: envFilePath, override: true })
+    dotenv.config({ path: envFilePath, override: false })
     console.log(`Global setup: Loaded environment file: ${envFilePath}`)
   } else {
     console.warn(`Global setup: Environment file not found: ${envFilePath}`)
@@ -91,7 +93,10 @@ async function launchBrowser() {
   const isCI = !!process.env.CI || !!process.env.GITHUB_ACTIONS
   console.log('Global setup: Launching Chromium browser...')
   try {
-    const browser = await chromium.launch({ headless: isCI })
+    const browser = await chromium.launch({
+      headless: isCI,
+      args: ['--start-maximized']
+    })
     console.log(`Global setup: Chromium browser launched successfully (headless=${isCI})`)
     return browser
   } catch (launchError) {
@@ -110,7 +115,7 @@ async function performLoginAndSaveSession(page, context, baseURL, loginType, use
 
   if (loginType === 'idir') {
     console.log('Global setup: Using IDIR login flow')
-    await loginPage.loginWithBCSC(username, password)
+    await loginPage.loginWithIDIR(username, password)
   } else {
     console.log('Global setup: Using BCSC login flow')
     await loginPage.loginWithBCSC(username, password)
@@ -143,7 +148,7 @@ async function globalSetup() {
   console.log(`Global setup: Starting login process for ${baseURL}...`)
 
   const browser = await launchBrowser()
-  const context = await browser.newContext()
+  const context = await browser.newContext({ viewport: null })
   const page = await context.newPage()
 
   try {
