@@ -24,6 +24,7 @@ env/
 .env.local
 .env.*.local
 k6-load-tests/config/env.js
+**/env.js
 
 
 # IDE

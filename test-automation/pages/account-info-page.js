@@ -56,5 +56,8 @@ export class AccountInfoPage {
     await expect(this.developerAccessLink).toBeVisible({ timeout: 60000 })
   }
 
-
+  async accountInfoWithIDIR() {
+    await expect(this.page.getByRole('heading', { name: 'BC Registries Dashboard' }))
+      .toBeVisible({ timeout: 60000 })
+  }
 }

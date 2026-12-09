@@ -70,6 +70,7 @@ export default function () {
   //   -e RETURN_URL=https://...   -> shows "Return to ..." button; must be on pay-api's VALID_REDIRECT_URLS allowlist, else 400 INVALID_REDIRECT_URI
   //   -e EMAIL=you@example.com    -> notified if the payment link is not redeemed
   const body = {
+    email: 'anish.batra@gov.bc.ca',
     businessInfo: {
       corpType:           'ENV',
       businessIdentifier: 'ENVSRCH00001',
