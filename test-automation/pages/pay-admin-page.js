@@ -45,7 +45,6 @@ export class PayAdminPage {
   }
 
   async createFeeCode() {
-    //await this.page.goto(process.env.PAYADMIN_URL)
     await this.feeCodeLink.click({timeout: 10000})
     await this.code.fill('220')
     await this.ammount.fill('100')

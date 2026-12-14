@@ -25,7 +25,6 @@ test('validate authentication flow @bca', async ({ page, bcaValidationPage , log
   console.log('Test: Current URL before navigation:', page.url())
   console.log('Test: Cookies loaded:', (await page.context().cookies()).length)
   await page.goto(process.env.BASE_URL || 'undefined')
-  // await loginPage.loginWithBCSC(process.env.TEST_USERNAME_BCSC, process.env.TEST_PASSWORD_BCSC)
   await bcaValidationPage.validateBcaPaymentMethods()
 })
 test('validate products and services flow', async ({ page, bcaValidationPage , loginPage }) => {

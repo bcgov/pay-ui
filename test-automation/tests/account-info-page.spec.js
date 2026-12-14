@@ -27,13 +27,10 @@ test.describe('Account Info Page Tests', () => {
     console.log('Test: Cookies loaded:', (await page.context().cookies()).length)
     await accountInfoPage.accountInfo()
   })
-  //test.use({ storageState: { cookies: [], origins: [] } })
   test.only('display account info page correctly with idir @regression', async ({ page,accountInfoPage,loginPage }) => {
     await page.goto(process.env.BASE_URL,{timeout: 180000})
     console.log('Test: Current URL before navigation:', page.url())
     console.log('Test: Cookies loaded:', (await page.context().cookies()).length)
-    // await loginPage.loginWithIDIR(process.env.TEST_USERNAME_BCSC_IDIR, process.env.TEST_PASSWORD_BCSC_IDIR)
-    // await page.waitForTimeout(5000)
     await accountInfoPage.accountInfoWithIDIR()
   })
 })

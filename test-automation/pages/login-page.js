@@ -35,8 +35,6 @@ export class LoginPage {
     await this.usernameInput.fill(username)
     await this.passwordInput.fill(password)
     await this.continueButton.click()
-    // await this.termsOfUseCheckbox.check()
-    // await this.continueButton.click()
   }
 
   async loginWithIDIR(username, password) {
