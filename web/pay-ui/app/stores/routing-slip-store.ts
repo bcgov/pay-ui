@@ -19,6 +19,7 @@ export const defaultFilters: SearchFilterState = {
   accountName: null,
   createdName: null,
   dateFilter: { startDate: null, endDate: null },
+  lastUpdatedDateFilter: { startDate: null, endDate: null },
   status: null,
   refundStatus: null,
   businessIdentifier: null,

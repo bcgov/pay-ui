@@ -103,6 +103,7 @@ export default {
     entityNumber: 'Entity Number',
     fasDashboard: 'FAS Dashboard',
     fundsReceivedInUSD: 'Funds received in USD',
+    lastUpdatedDate: 'Last Updated Date',
     leave: 'Leave',
     link: 'Link',
     nameOfPersonOrOrgAndAddress: 'Name of Person or Organization & Address',

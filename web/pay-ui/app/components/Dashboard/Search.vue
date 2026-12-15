@@ -66,6 +66,7 @@ onMounted(async () => {
       accountName: filters.accountName,
       initiator: filters.createdName,
       dateFilter: filters.dateFilter,
+      lastUpdatedDateFilter: filters.lastUpdatedDateFilter,
       status: filters.status,
       refundStatus: filters.refundStatus,
       businessIdentifier: filters.businessIdentifier,
@@ -253,6 +254,16 @@ watch(routingSlips, () => {
                   />
                 </th>
                 <th
+                  v-if="columnVisibility.updatedOn"
+                  class="text-left px-2 py-2 date table-filter-input header-updated-on"
+                >
+                  <DateRangeFilter
+                    v-model="filters.lastUpdatedDateFilter"
+                    :placeholder="t('label.lastUpdatedDate')"
+                    @change="search()"
+                  />
+                </th>
+                <th
                   v-if="columnVisibility.remainingAmount"
                   class="text-left px-2 py-2 table-filter-input header-remaining-amount header-total"
                 >
@@ -432,6 +443,12 @@ watch(routingSlips, () => {
   min-width: 150px;
   padding-top: 0.75rem !important;
   padding-bottom: 0.75rem !important;
+}
+
+:deep(table thead tr:first-child th.header-updated-on),
+:deep(.sticky-row th.header-updated-on) {
+  min-width: 260px;
+  white-space: nowrap;
 }
 
 :deep(.clear-filters-th .clear-filters-btn) {

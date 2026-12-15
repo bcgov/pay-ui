@@ -147,9 +147,27 @@ describe('useSearch', () => {
     expect(composable.routingSlips.value[0]?.date).toBe('September 26, 2025')
   })
 
-  it('should compute columnVisibility from table headers', async () => {
+  it('should expect columnVisibility to be defined', async () => {
     const composable = await useSearch()
     expect(composable.columnVisibility.value).toBeDefined()
+  })
+
+  it('should show the expected columns by default', async () => {
+    const composable = await useSearch()
+    expect(composable.columnVisibility.value).toEqual({
+      routingSlipNumber: true,
+      receiptNumber: true,
+      accountName: false,
+      createdName: false,
+      date: true,
+      status: true,
+      refundStatus: true,
+      businessIdentifier: true,
+      chequeReceiptNumber: false,
+      updatedOn: true,
+      remainingAmount: true,
+      actions: true
+    })
   })
 
   it('should not call getNext if isLoading is true', async () => {
@@ -222,6 +240,23 @@ describe('useSearch', () => {
         startDate: '2025-01-01', endDate: '2025-01-31'
       })
       expect(composable.reachedEnd.value).toBe(true)
+    })
+
+    it('only sets lastUpdatedDateFilter when present', async () => {
+      const composable = await useSearch()
+      const range = { startDate: '2025-01-01', endDate: '2025-01-31' }
+
+      composable.filters.lastUpdatedDateFilter = range
+      await nextTick()
+      await composable.searchNow()
+      expect(composable.hasActiveFilters.value).toBe(true)
+      expect(mockPostSearchRoutingSlip.mock.lastCall![0].lastUpdatedDateFilter).toEqual(range)
+
+      composable.filters.lastUpdatedDateFilter = { startDate: null, endDate: null }
+      await nextTick()
+      await composable.searchNow()
+      expect(composable.hasActiveFilters.value).toBe(false)
+      expect(mockPostSearchRoutingSlip.mock.lastCall![0].lastUpdatedDateFilter).toBeUndefined()
     })
 
     it('paginates with getNext and appends when more pages exist', async () => {
