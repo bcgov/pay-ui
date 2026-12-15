@@ -356,6 +356,18 @@ export function getSearchRoutingSlipTableHeaders(t: (key: string) => string) {
       }
     },
     {
+      header: t('label.lastUpdatedDate'),
+      align: 'start' as const,
+      sortable: false,
+      accessorKey: 'updatedOn',
+      display: true,
+      meta: {
+        class: {
+          th: 'header-updated-on'
+        }
+      }
+    },
+    {
       header: t('label.balance'),
       align: 'right' as const,
       accessorKey: 'remainingAmount',

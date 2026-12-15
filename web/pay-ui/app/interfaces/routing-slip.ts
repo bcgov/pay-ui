@@ -64,6 +64,7 @@ export interface RoutingSlip {
   routingSlipDate?: string
   createdBy?: string
   createdOn?: string
+  updatedOn?: string | null
   total?: number
   remainingAmount?: number
   refundAmount?: number
@@ -199,6 +200,7 @@ export interface SearchFilterState {
   accountName: string | null
   createdName: string | null
   dateFilter: { startDate: string | null, endDate: string | null }
+  lastUpdatedDateFilter: { startDate: string | null, endDate: string | null }
   status: string | null
   refundStatus: string | null
   businessIdentifier: string | null
@@ -214,6 +216,7 @@ export interface SearchRoutingSlipParams {
   accountName?: string | null
   initiator?: string | null
   dateFilter?: { startDate: string | null, endDate: string | null }
+  lastUpdatedDateFilter?: { startDate: string | null, endDate: string | null }
   status?: string | null
   refundStatus?: string | null
   businessIdentifier?: string | null

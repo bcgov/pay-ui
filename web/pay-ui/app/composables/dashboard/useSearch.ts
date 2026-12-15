@@ -50,6 +50,9 @@ export async function useSearch() {
     if (!params.dateFilter?.startDate || !params.dateFilter?.endDate) {
       delete params.dateFilter
     }
+    if (!params.lastUpdatedDateFilter?.startDate || !params.lastUpdatedDateFilter?.endDate) {
+      delete params.lastUpdatedDateFilter
+    }
 
     const cleanedParams = CommonUtils.cleanObject(params as Record<string, unknown>) as SearchRoutingSlipParams
 
@@ -193,6 +196,7 @@ export async function useSearch() {
         accountName: item.paymentAccount?.accountName ?? '-',
         createdName: item.createdName ?? '-',
         date: CommonUtils.formatDisplayDate(item.routingSlipDate || '', 'MMMM dd, yyyy'),
+        updatedOn: CommonUtils.formatDisplayDate(item.updatedOn, 'MMMM dd, yyyy') || '-',
         status: item.status || '',
         refundStatus: item.refundStatus ? getRefundStatusText(item.refundStatus) : '-',
         businessIdentifier: formatFolioResult(item.invoices || [], filters.businessIdentifier),
@@ -237,6 +241,7 @@ export async function useSearch() {
       || !!filters.chequeReceiptNumber
       || !!filters.remainingAmount
       || (!!filters.dateFilter?.startDate && !!filters.dateFilter?.endDate)
+      || (!!filters.lastUpdatedDateFilter?.startDate && !!filters.lastUpdatedDateFilter?.endDate)
   })
 
   const resetSearchFilters = async () => {
@@ -250,6 +255,11 @@ export async function useSearch() {
   watch(() => filters.accountName, val => updateSearchFilter({ accountName: val }))
   watch(() => filters.createdName, val => updateSearchFilter({ initiator: val }))
   watch(() => filters.dateFilter, val => updateSearchFilter({ dateFilter: val }), { deep: true })
+  watch(
+    () => filters.lastUpdatedDateFilter,
+    val => updateSearchFilter({ lastUpdatedDateFilter: val }),
+    { deep: true }
+  )
   watch(() => filters.status, (val) => {
     updateSearchFilter({ status: val })
     search()
