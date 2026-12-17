@@ -117,6 +117,8 @@ export default {
         title: 'Payment Pending',
         transactionAmount: 'Transaction Amount',
         balanceDue: 'Balance Due',
+        mustBePaidBy: 'Must be paid by {date}.',
+        dueDate: '{mustBePaid} We must receive your full payment by this date, or this transaction will be cancelled. Online banking payments can take 2 to 5 days to arrive.',
         description: 'Transaction will be completed when payment is received in full. Online Banking payment methods can expect between {days} for your payment.',
         daysRange: '2-5 days',
         payeeNameLabel: 'Payee Name',
