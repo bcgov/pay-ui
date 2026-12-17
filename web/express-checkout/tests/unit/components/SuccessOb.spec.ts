@@ -9,8 +9,8 @@ async function mount(overdueDate?: string) {
 
 describe('SuccessOb due date', () => {
   it('shows the Pacific due date from a UTC overdueDate without an offset', async () => {
-    // 23:59:59 Pacific on Dec 15, as pay-api stores it.
-    const wrapper = await mount('2026-12-16T07:59:59')
+    // 23:59:59 Pacific on Dec 15 (BC is on permanent UTC-7), as pay-api stores it.
+    const wrapper = await mount('2026-12-16T06:59:59')
     expect(wrapper.text()).toContain('Must be paid by December 15, 2026.')
     expect(wrapper.text()).toContain('or this transaction will be cancelled')
     expect(wrapper.text()).toContain('Transaction will be completed when payment is received in full')
