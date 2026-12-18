@@ -282,6 +282,18 @@ describe('usePayApi', () => {
     })
   })
 
+  describe('getRoutingSlipEvents', () => {
+    it('should call $payApi with correct url', async () => {
+      const mockResponse = { items: [{ id: 1, eventType: 'CREATED' }] }
+      mockPayApi.mockResolvedValue(mockResponse)
+
+      const result = await payApi.getRoutingSlipEvents('123456')
+
+      expect(mockPayApi).toHaveBeenCalledWith('/fas/routing-slips/123456/events')
+      expect(result).toEqual(mockResponse)
+    })
+  })
+
   describe('updateRoutingSlipComments', () => {
     it('should call $payApi with correct url, method and payload, handle null responses, and errors', async () => {
       const data = { comment: { businessId: '123456', comment: 'Test comment' } }

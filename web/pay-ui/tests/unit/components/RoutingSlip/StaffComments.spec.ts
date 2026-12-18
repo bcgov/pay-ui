@@ -1,4 +1,5 @@
 import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
 import StaffComments from '~/components/RoutingSlip/StaffComments.vue'
 import { nextTick } from 'vue'
 
@@ -222,6 +223,25 @@ describe('StaffComments', () => {
         expect(mockUpdateRoutingSlipComments).toHaveBeenCalled()
       }
     }
+  })
+
+  it('should emit commentAdded after a comment is saved', async () => {
+    const wrapper = await mountSuspended(StaffComments, {
+      props: { identifier: 'test-id' },
+      global: {
+        stubs: {
+          UPopover: { template: '<div><slot /><slot name="content" /></div>' },
+          UButton: { template: '<button><slot /></button>' },
+          UIcon: true
+        }
+      }
+    })
+
+    await wrapper.find('textarea').setValue('Test comment')
+    await wrapper.find('#save-button').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.emitted('commentAdded')).toHaveLength(1)
   })
 
   it('should validate comment and show error when empty', async () => {
