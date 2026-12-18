@@ -1,7 +1,8 @@
 import type { RoutingSlipComments, UpdateCommentsParams,
   RoutingSlipCommentResponse, CancelRoutingSlipInvoiceResponse,
   UpdateRoutingSlipRefundResponse, SearchRoutingSlipResponse, LinkedRoutingSlips,
-  FilingType, GetFeeRequestParams, SearchRoutingSlipParams } from '~/interfaces/routing-slip'
+  FilingType, GetFeeRequestParams, SearchRoutingSlipParams,
+  RoutingSlipEventsResponse } from '~/interfaces/routing-slip'
 
 export const usePayApi = () => {
   const nuxtApp = useNuxtApp()
@@ -103,6 +104,14 @@ export const usePayApi = () => {
       `/fas/routing-slips/${slipNumber}/comments`
     )
     return response
+  }
+
+  async function getRoutingSlipEvents(
+    slipNumber: string
+  ): Promise<RoutingSlipEventsResponse> {
+    return $payApi<RoutingSlipEventsResponse>(
+      `/fas/routing-slips/${slipNumber}/events`
+    )
   }
 
   async function updateRoutingSlipComments(
@@ -215,6 +224,7 @@ export const usePayApi = () => {
     updateRoutingSlipStatus,
     updateRoutingSlipRefundStatus,
     getRoutingSlipComments,
+    getRoutingSlipEvents,
     updateRoutingSlipComments,
     updateRoutingSlipRefund,
     saveLinkRoutingSlip,

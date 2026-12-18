@@ -4,6 +4,7 @@ import LinkRoutingSlip from '~/components/RoutingSlip/LinkRoutingSlip.vue'
 import useViewRoutingSlip from '~/composables/viewRoutingSlip/useViewRoutingSlip'
 import PaymentInformation from '~/components/RoutingSlip/PaymentInformation.vue'
 import RoutingSlipTransaction from '~/components/RoutingSlip/RoutingSlipTransaction.vue'
+import RoutingSlipHistory from '~/components/RoutingSlip/RoutingSlipHistory.vue'
 import RoutingSlipInformation from '~/components/RoutingSlip/RoutingSlipInformation.vue'
 import { useRoutingSlip } from '~/composables/useRoutingSlip'
 import { useLoader } from '~/composables/common/useLoader'
@@ -39,6 +40,7 @@ useViewRoutingSlip({ slipId })
 const { getRoutingSlip, getRoutingSlipV2, getLinkedRoutingSlips } = useRoutingSlip()
 const { store } = useRoutingSlipStore()
 const { isLoading, toggleLoading } = useLoader()
+const showRoutingSlipHistory = ref(false)
 
 const staffCommentsRef = useTemplateRef<InstanceType<typeof StaffComments> & {
   fetchStaffComments: () => Promise<void> }>('staffComments')
@@ -50,6 +52,7 @@ function handlePaymentAdjusted() {
 onMounted(async () => {
   toggleLoading(true)
   try {
+    showRoutingSlipHistory.value = !(await getFeatureFlag(LDFlags.DisableRoutingSlipEvents, false, 'await'))
     const enableRefundRequestFlow = await getFeatureFlag(LDFlags.EnableFasRefundRequestFlow, false, 'await')
     if (enableRefundRequestFlow) {
       await getRoutingSlipV2({ routingSlipNumber: slipId })
@@ -122,6 +125,13 @@ onMounted(async () => {
           {{ $t('page.viewRoutingSlip.routingSlipTransaction.description') }}
         </p>
         <RoutingSlipTransaction :invoices="store.routingSlip?.invoices" />
+      </div>
+
+      <div v-if="showRoutingSlipHistory" class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">
+          {{ $t('page.viewRoutingSlip.routingSlipHistory.title') }}
+        </h2>
+        <RoutingSlipHistory :slip-id="slipId" />
       </div>
     </div>
   </UContainer>

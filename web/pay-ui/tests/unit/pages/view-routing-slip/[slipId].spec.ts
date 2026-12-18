@@ -1,4 +1,5 @@
 import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
 import { nextTick, ref } from 'vue'
 import ViewRoutingSlip from '~/pages/view-routing-slip/[slipId].vue'
 import { routingSlipMock } from '../../test-data/mock-routing-slip'
@@ -124,6 +125,14 @@ vi.mock('~/components/RoutingSlip/RoutingSlipTransaction.vue', () => ({
   }
 }))
 
+vi.mock('~/components/RoutingSlip/RoutingSlipHistory.vue', () => ({
+  default: {
+    name: 'RoutingSlipHistory',
+    template: '<div data-testid="routing-slip-history">Routing Slip History</div>',
+    props: ['slipId']
+  }
+}))
+
 vi.mock('~/components/RoutingSlip/RoutingSlipInformation.vue', () => ({
   default: {
     name: 'RoutingSlipInformation',
@@ -194,6 +203,17 @@ describe('ViewRoutingSlip Page [slipId]', () => {
     expect(mockGetRoutingSlipV2).toHaveBeenCalledWith({ routingSlipNumber: '123456789' })
     expect(mockGetRoutingSlip).not.toHaveBeenCalled()
     expect(mockGetLinkedRoutingSlips).toHaveBeenCalledWith('123456789')
+  })
+
+  it.each([
+    { disabled: false, shown: true },
+    { disabled: true, shown: false }
+  ])('should show the history: $shown when disable-routing-slip-events is $disabled', async ({ disabled, shown }) => {
+    mockGetFeatureFlag.mockImplementation((flag: string) =>
+      Promise.resolve(flag === 'disable-routing-slip-events' && disabled))
+    const wrapper = await mountSuspended(ViewRoutingSlip)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="routing-slip-history"]').exists()).toBe(shown)
   })
 
   it('should toggle loading to false even if getRoutingSlip fails', async () => {

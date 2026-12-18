@@ -1,4 +1,5 @@
 export enum LDFlags {
+  DisableRoutingSlipEvents = 'disable-routing-slip-events',
   EnableDetailsFilter = 'enable-transactions-detail-filter',
   EnableEFTRefundByCheque = 'enable-eft-refund-by-cheque',
   EnableFasRefundRequestFlow = 'enable-fas-refund-request-flow'
@@ -200,6 +201,20 @@ export enum ShortNameHistoryTypeDescription {
   SN_REFUND_DECLINED = 'Short Name Refund Request',
   SN_TRANSFER_SENT = 'Short Name Transfer Sent',
   SN_TRANSFER_RECEIVED = 'Short Name Transfer Received'
+}
+
+export enum RoutingSlipEventType {
+  CREATED = 'CREATED',
+  STATUS_CHANGE = 'STATUS_CHANGE',
+  REFUND_STATUS_CHANGE = 'REFUND_STATUS_CHANGE',
+  TRANSACTION_ADDED = 'TRANSACTION_ADDED',
+  TRANSACTION_REFUNDED = 'TRANSACTION_REFUNDED',
+  LINKED = 'LINKED',
+  BALANCE_CHANGE = 'BALANCE_CHANGE',
+  REFUND_PROCESSED = 'REFUND_PROCESSED',
+  WRITE_OFF_PROCESSED = 'WRITE_OFF_PROCESSED',
+  VOID_PROCESSED = 'VOID_PROCESSED',
+  COMMENT = 'COMMENT'
 }
 
 export enum ShortNameReversePaymentErrors {

@@ -2,6 +2,7 @@ import type { Address } from './address'
 import type { Invoice } from './invoice'
 import type { PaymentTypes } from '~/enums/payment-types'
 import type { SlipStatus } from '~/enums/slip-status'
+import type { RoutingSlipEventType } from '~/utils/constants'
 
 export interface CreateRoutingSlipPayload {
   contactName?: string
@@ -244,6 +245,26 @@ export interface RoutingSlipCommentResponse {
   routingSlipNumber: string
   submitterDisplayName: string
   timestamp: string
+}
+
+export interface RoutingSlipEvent {
+  id: number
+  eventType: RoutingSlipEventType
+  createdOn: string
+  eventDate: string
+  fromStatus: string | null
+  toStatus: string | null
+  amount: number | null
+  balance: number
+  comment: string | null
+  invoiceId: number | null
+  createdBy: string | null
+  createdName: string | null
+  daysInStatus: number | null
+}
+
+export interface RoutingSlipEventsResponse {
+  items: RoutingSlipEvent[]
 }
 
 export interface CancelRoutingSlipInvoiceResponse {
