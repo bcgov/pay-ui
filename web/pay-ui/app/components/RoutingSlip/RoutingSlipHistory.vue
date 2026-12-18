@@ -89,10 +89,10 @@ const columns = computed<TableColumn<RoutingSlipEvent>[]>(() => [
       </template>
 
       <template #amount-cell="{ row }">
-        <div class="font-bold">
+        <div class="font-bold" data-test="event-amount">
           {{ getDisplayAmount(row.original.amount) }}
         </div>
-        <div class="text-sm">
+        <div class="text-sm" data-test="event-balance">
           {{ $t('page.viewRoutingSlip.routingSlipHistory.balance', {
             amount: CommonUtils.formatAmount(row.original.balance)
           }) }}
