@@ -17,7 +17,8 @@ const {
   mockToggleLoading,
   mockIsLoading,
   mockUseViewRoutingSlip,
-  mockFetchStaffComments
+  mockFetchStaffComments,
+  mockRefreshHistory
 } = vi.hoisted(() => {
   const _mockUseI18n = vi.fn()
   const _mockT = vi.fn()
@@ -43,7 +44,8 @@ const {
     mockToggleLoading: _mockToggleLoading,
     mockIsLoading: _mockIsLoading,
     mockUseViewRoutingSlip: _mockUseViewRoutingSlip,
-    mockFetchStaffComments: _mockFetchStaffComments
+    mockFetchStaffComments: _mockFetchStaffComments,
+    mockRefreshHistory: vi.fn()
   }
 })
 
@@ -129,7 +131,10 @@ vi.mock('~/components/RoutingSlip/RoutingSlipHistory.vue', () => ({
   default: {
     name: 'RoutingSlipHistory',
     template: '<div data-testid="routing-slip-history">Routing Slip History</div>',
-    props: ['slipId']
+    props: ['slipId'],
+    methods: {
+      refresh: mockRefreshHistory
+    }
   }
 }))
 
@@ -214,6 +219,13 @@ describe('ViewRoutingSlip Page [slipId]', () => {
     const wrapper = await mountSuspended(ViewRoutingSlip)
     await flushPromises()
     expect(wrapper.find('[data-testid="routing-slip-history"]').exists()).toBe(shown)
+  })
+
+  it('should refresh the history when a staff comment is added', async () => {
+    const wrapper = await mountSuspended(ViewRoutingSlip)
+    await flushPromises()
+    await wrapper.findComponent({ name: 'StaffComments' }).vm.$emit('comment-added')
+    expect(mockRefreshHistory).toHaveBeenCalledOnce()
   })
 
   it('should toggle loading to false even if getRoutingSlip fails', async () => {

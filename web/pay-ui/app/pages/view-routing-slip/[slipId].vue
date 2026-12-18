@@ -45,6 +45,8 @@ const showRoutingSlipHistory = ref(false)
 const staffCommentsRef = useTemplateRef<InstanceType<typeof StaffComments> & {
   fetchStaffComments: () => Promise<void> }>('staffComments')
 
+const routingSlipHistoryRef = useTemplateRef<InstanceType<typeof RoutingSlipHistory>>('routingSlipHistory')
+
 function handlePaymentAdjusted() {
   staffCommentsRef.value?.fetchStaffComments()
 }
@@ -86,6 +88,7 @@ onMounted(async () => {
             :nudge-top="33"
             :nudge-left="20"
             :max-length="4096"
+            @comment-added="routingSlipHistoryRef?.refresh()"
           />
         </div>
       </div>
@@ -131,7 +134,7 @@ onMounted(async () => {
         <h2 class="text-xl font-bold text-gray-900 mb-4">
           {{ $t('page.viewRoutingSlip.routingSlipHistory.title') }}
         </h2>
-        <RoutingSlipHistory :slip-id="slipId" />
+        <RoutingSlipHistory ref="routingSlipHistory" :slip-id="slipId" />
       </div>
     </div>
   </UContainer>

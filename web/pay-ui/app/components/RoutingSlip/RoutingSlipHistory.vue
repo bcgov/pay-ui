@@ -12,7 +12,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
-const { events, loading, loadEvents } = useRoutingSlipHistory(props.slipId)
+const { events, loading, loadEvents, refresh } = useRoutingSlipHistory(props.slipId)
 
 function getRSEventDisplayString(event: RoutingSlipEvent): string {
   const i18nKey = `enum.RoutingSlipEventType.${event.eventType}`
@@ -36,7 +36,7 @@ function getDisplayAmount(amount: number | null): string {
   return amount === null ? '-' : CommonUtils.formatAmount(amount)
 }
 
-defineExpose({ refresh: loadEvents })
+defineExpose({ refresh })
 
 onMounted(loadEvents)
 

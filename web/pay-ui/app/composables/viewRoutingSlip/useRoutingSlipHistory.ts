@@ -1,7 +1,10 @@
 import type { RoutingSlipEvent } from '@/interfaces/routing-slip'
+import { useDebounceFn } from '@vueuse/core'
+import { UI_CONSTANTS } from '@/utils/constants'
 
 export default function useRoutingSlipHistory(slipId: string) {
   const payApi = usePayApi()
+  const { store } = useRoutingSlipStore()
 
   const state = reactive({
     events: [] as RoutingSlipEvent[],
@@ -20,8 +23,14 @@ export default function useRoutingSlipHistory(slipId: string) {
     }
   }
 
+  const refresh = useDebounceFn(loadEvents, UI_CONSTANTS.DEBOUNCE_DELAY_MS)
+
+  // When routing slip changes - trigger refresh of history
+  watch(() => store.routingSlip, () => refresh())
+
   return {
     ...toRefs(state),
-    loadEvents
+    loadEvents,
+    refresh
   }
 }
