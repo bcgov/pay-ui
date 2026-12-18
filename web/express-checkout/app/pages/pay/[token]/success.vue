@@ -79,6 +79,7 @@ const balanceDueFormatted = computed(() => {
       :invoice-id="store.invoice?.id"
       :amount-formatted="totalFormatted"
       :balance-due-formatted="balanceDueFormatted"
+      :overdue-date="store.invoice?.overdueDate"
       :payee-reference="store.accountInfo?.cfsAccount?.cfsAccountNumber ?? ''"
     />
   </div>

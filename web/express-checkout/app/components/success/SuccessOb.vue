@@ -9,15 +9,25 @@ const {
   invoiceId,
   amountFormatted,
   balanceDueFormatted,
+  overdueDate,
   payeeReference
 } = defineProps<{
   invoiceId?: number
   amountFormatted: string
   balanceDueFormatted: string
+  overdueDate?: string
   payeeReference?: string
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+const dueDateFormatted = computed(() => {
+  if (!overdueDate) { return '' }
+  // pay-api sends UTC without an offset; without the Z, Date would read it as local time.
+  const date = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(overdueDate) ? overdueDate : `${overdueDate}Z`)
+  if (Number.isNaN(date.getTime())) { return '' }
+  return date.toLocaleDateString(locale.value, { dateStyle: 'long', timeZone: 'America/Vancouver' })
+})
 const localePath = useLocalePath()
 const store = usePaymentLinkStore()
 const payLink = usePayLink()
@@ -81,15 +91,12 @@ async function payByCreditCard() {
         <p class="mt-1 text-xl font-bold text-white">
           {{ $t('page.success.ob.balanceDue') }}: {{ balanceDueFormatted }}
         </p>
-        <i18n-t
-          keypath="page.success.ob.description"
-          tag="p"
-          class="mt-4 text-sm leading-relaxed text-white"
-        >
-          <template #days>
-            <strong class="font-bold text-white">{{ $t('page.success.ob.daysRange') }}</strong>
-          </template>
-        </i18n-t>
+        <p class="mt-4 text-sm font-bold text-white">
+          {{ $t('page.success.ob.mustBePaidBy', { date: dueDateFormatted }) }}
+        </p>
+        <p class="text-sm leading-relaxed text-white">
+          {{ $t('page.success.ob.dueDate') }}
+        </p>
         <p class="mt-4 text-sm text-white">
           <strong class="font-bold text-white">{{ $t('page.success.ob.payeeNameLabel') }}:</strong>
           <span class="ml-1 text-white">{{ payeeName }}</span>
