@@ -91,27 +91,12 @@ async function payByCreditCard() {
         <p class="mt-1 text-xl font-bold text-white">
           {{ $t('page.success.ob.balanceDue') }}: {{ balanceDueFormatted }}
         </p>
-        <i18n-t
-          v-if="dueDateFormatted"
-          keypath="page.success.ob.dueDate"
-          tag="p"
-          class="mt-4 text-sm leading-relaxed text-white"
-        >
-          <template #mustBePaid>
-            <strong class="font-bold text-white">
-              {{ $t('page.success.ob.mustBePaidBy', { date: dueDateFormatted }) }}
-            </strong>
-          </template>
-        </i18n-t>
-        <i18n-t
-          keypath="page.success.ob.description"
-          tag="p"
-          class="mt-4 text-sm leading-relaxed text-white"
-        >
-          <template #days>
-            <strong class="font-bold text-white">{{ $t('page.success.ob.daysRange') }}</strong>
-          </template>
-        </i18n-t>
+        <p class="mt-4 text-sm font-bold text-white">
+          {{ $t('page.success.ob.mustBePaidBy', { date: dueDateFormatted }) }}
+        </p>
+        <p class="text-sm leading-relaxed text-white">
+          {{ $t('page.success.ob.dueDate') }}
+        </p>
         <p class="mt-4 text-sm text-white">
           <strong class="font-bold text-white">{{ $t('page.success.ob.payeeNameLabel') }}:</strong>
           <span class="ml-1 text-white">{{ payeeName }}</span>

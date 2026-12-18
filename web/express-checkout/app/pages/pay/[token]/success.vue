@@ -48,11 +48,6 @@ const invoiceReference = computed(() => {
 
 const totalFormatted = computed(() => `$${Number(store.invoice?.total ?? 0).toFixed(2)}`)
 
-// Only these statuses are cancelled for non-payment; PARTIAL_PAID never is.
-const obOverdueDate = computed(() =>
-  ['CREATED', 'SETTLEMENT_SCHED'].includes(store.invoice?.statusCode ?? '') ? store.invoice?.overdueDate : undefined
-)
-
 const balanceDueFormatted = computed(() => {
   const total = Number(store.invoice?.total ?? 0)
   const paid = Number(store.invoice?.paid ?? 0)
@@ -84,7 +79,7 @@ const balanceDueFormatted = computed(() => {
       :invoice-id="store.invoice?.id"
       :amount-formatted="totalFormatted"
       :balance-due-formatted="balanceDueFormatted"
-      :overdue-date="obOverdueDate"
+      :overdue-date="store.invoice?.overdueDate"
       :payee-reference="store.accountInfo?.cfsAccount?.cfsAccountNumber ?? ''"
     />
   </div>
