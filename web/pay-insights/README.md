@@ -44,3 +44,27 @@ The home page, report page (`/reports/<id>`), filters, totals, table and CSV exp
   A `fiscalYear` filter provides `:fiscalYear`, `:fiscalYearStart` and `:fiscalYearEnd`.
 - Cast parameters that can be NULL, e.g. `(:paymentMethod::text IS NULL OR ...)`.
 - Aggregate in SQL and don't add `LIMIT`.
+
+## Adding a dashboard
+
+Use a dashboard when a report doesn't fit one SQL table, e.g. it combines several queries or checks CAS.
+See the NSF dashboard (`app/pages/dashboards/nsf.vue`, `server/dashboards/nsf/`).
+
+1. Add the page in `app/pages/dashboards/<id>.vue`, its logic in `server/dashboards/<id>/`
+   and its data route in `server/api/v1/dashboards/<id>.get.ts`.
+2. Add `{ id, path }` to `app/utils/dashboards.ts`. The home page lists it from there.
+3. Add `page.home.dashboardList.<id>.title` and `description` to the locale files.
+
+Shared page components (`app/components/`):
+
+- `DashboardToolbar` — filters (default slot), "Checked {time}" and Refresh.
+- `SummaryCards` — clickable summary cards, e.g. to filter by category.
+- `ExpandableTable` — rows that open to a detail table; override a cell with `#cell-<key>` / `#detail-<key>`.
+- `formatMoney` / `formatPacificTime` in `app/utils/format.ts`.
+
+Shared server helpers:
+
+- `server/utils/cache.ts` — `cachedBuild(key, ttlMs, build)` keeps a slow result in memory.
+- `server/utils/cfs.ts` — read-only CFS (CAS) client: `getCfsInvoice`, `cfsGet`, `cfsMap`.
+  Needs `NUXT_CFS_*`; without them `cfsConfigured()` is false and the CAS check is skipped.
+- `server/utils/casCheck.ts` — `checkCasInvoices(numbers)` looks up CAS amount due for invoice numbers.

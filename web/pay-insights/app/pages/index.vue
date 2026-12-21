@@ -51,6 +51,31 @@ const warehouseState = computed(() => {
     </div>
 
     <h2 class="text-lg font-semibold">
+      {{ $t('page.home.dashboards') }}
+    </h2>
+    <UCard
+      v-for="dashboard in DASHBOARDS"
+      :key="dashboard.id"
+      :data-testid="`dashboard-${dashboard.id}`"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-semibold">
+            {{ $t(`page.home.dashboardList.${dashboard.id}.title`) }}
+          </h3>
+          <p class="text-sm text-gray-600">
+            {{ $t(`page.home.dashboardList.${dashboard.id}.description`) }}
+          </p>
+        </div>
+        <UButton
+          :to="localePath(dashboard.path)"
+          :label="$t('page.home.view')"
+          :data-testid="`dashboard-${dashboard.id}-link`"
+        />
+      </div>
+    </UCard>
+
+    <h2 class="text-lg font-semibold">
       {{ $t('page.home.reports') }}
     </h2>
     <UCard
