@@ -99,6 +99,16 @@ export default defineNuxtConfig({
       statementTimeoutMs: '30000',
       views: ''
     },
+    cfs: {
+      // CFS (CAS) API, read-only GETs (server/utils/cfs.ts). Same values pay-api runs with.
+      // Empty baseUrl: CAS checks are skipped and results are marked unchecked.
+      baseUrl: '',
+      clientId: '',
+      clientSecret: '',
+      payConnector: '',
+      timeoutMs: '30000',
+      concurrency: '5'
+    },
     public: {
       // Same names as the other Connect apps (pay-ui, express-checkout)
       baseUrl: '',
