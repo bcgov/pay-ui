@@ -12,7 +12,11 @@ setBreadcrumbs([
 ])
 
 // Runs on the server during page render; the session cookie is forwarded automatically
-const { data: reports } = await useFetch('/api/v1/reports')
+// Both lists only hold what the user's roles can view
+const [{ data: dashboards }, { data: reports }] = await Promise.all([
+  useFetch('/api/v1/dashboards'),
+  useFetch('/api/v1/reports')
+])
 
 // Small status line: checked in the browser after the page loads, so it doesn't slow the page down
 const { status: warehouseStatus, data: warehouse } = useFetch('/api/v1/warehouse/check', { server: false, lazy: true })
@@ -50,11 +54,14 @@ const warehouseState = computed(() => {
       </p>
     </div>
 
-    <h2 class="text-lg font-semibold">
+    <h2
+      v-if="dashboards?.length"
+      class="text-lg font-semibold"
+    >
       {{ $t('page.home.dashboards') }}
     </h2>
     <UCard
-      v-for="dashboard in DASHBOARDS"
+      v-for="dashboard in dashboards"
       :key="dashboard.id"
       :data-testid="`dashboard-${dashboard.id}`"
     >
@@ -75,7 +82,10 @@ const warehouseState = computed(() => {
       </div>
     </UCard>
 
-    <h2 class="text-lg font-semibold">
+    <h2
+      v-if="reports?.length"
+      class="text-lg font-semibold"
+    >
       {{ $t('page.home.reports') }}
     </h2>
     <UCard

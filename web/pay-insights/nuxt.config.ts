@@ -74,8 +74,11 @@ export default defineNuxtConfig({
     // Server-only values. Never exposed to the browser.
     // Full Content-Security-Policy header value (NUXT_CSP_EXTRA), set by server/middleware/00.csp.ts
     cspExtra: '',
-    // Comma-separated Keycloak realm roles allowed to use the app.
-    allowedRoles: 'staff',
+    // Comma-separated Keycloak realm roles allowed to use the app. Empty: nobody can.
+    allowedRoles: '',
+    // Roles per report / dashboard id: `nsf=role1,role2;*=role3` (server/utils/viewAccess.ts).
+    // `*` covers ids without an entry. Empty: every app user sees everything.
+    viewRoles: '',
     // Keycloak client for the server-side login (public client + PKCE).
     // idpClientSecret is optional — only set it if the client is made confidential.
     idpClientid: '',

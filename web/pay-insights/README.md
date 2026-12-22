@@ -25,10 +25,24 @@ The app runs at http://localhost:3002. You need:
 - A Keycloak client id (public client, PKCE) with `http://localhost:3002/auth/callback`
   as a valid redirect URI.
 - `NUXT_SESSION_PASSWORD` — at least 32 random characters.
+- `NUXT_ALLOWED_ROLES` — e.g. `staff`.
 - For the warehouse, start `cloud-sql-proxy` and fill in the local `NUXT_WAREHOUSE_*` values.
 
 In GCP, set `NUXT_WAREHOUSE_INSTANCE_CONNECTION_NAME` and `NUXT_WAREHOUSE_IAM_USER` instead — the
 Cloud SQL connector uses IAM auth with the service's own identity, so no password or keyfile is needed.
+
+## Who can view what
+
+- `NUXT_ALLOWED_ROLES` — Keycloak realm roles that can use the app at all, comma-separated. Required: when it
+  is empty, nobody can.
+- `NUXT_VIEW_ROLES` — roles per report or dashboard, by id: `nsf=role1,role2;service-fees=role3;*=role4`.
+  - The id is the last part of the page URL (`/reports/<id>`, `/dashboards/<id>`), including `view-...` reports.
+  - `*` covers every id without its own entry. Without `*`, those are open to every app user.
+  - `nsf=` (no roles) lets nobody in. A malformed value fails every request instead of opening a report.
+
+A role listed in `NUXT_VIEW_ROLES` must also be in `NUXT_ALLOWED_ROLES`. The home page lists only what the
+user can view; pages, API and CSV export return 403 for the rest. Config changes apply after a restart, and
+a change to a user's Keycloak roles applies at their next login.
 
 ## Adding a report
 
@@ -51,8 +65,9 @@ Use a dashboard when a report doesn't fit one SQL table, e.g. it combines severa
 See the NSF dashboard (`app/pages/dashboards/nsf.vue`, `server/dashboards/nsf/`).
 
 1. Add the page in `app/pages/dashboards/<id>.vue`, its logic in `server/dashboards/<id>/`
-   and its data route in `server/api/v1/dashboards/<id>.get.ts`.
-2. Add `{ id, path }` to `app/utils/dashboards.ts`. The home page lists it from there.
+   and its data route in `server/api/v1/dashboards/<id>.get.ts`. The route must call
+   `requireViewAccess(event, '<id>')` first.
+2. Add `{ id, path }` to `shared/utils/dashboards.ts`. The home page lists it from there.
 3. Add `page.home.dashboardList.<id>.title` and `description` to the locale files.
 
 Shared page components (`app/components/`):

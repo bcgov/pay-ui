@@ -10,7 +10,8 @@ export default {
   },
   dashboard: {
     refresh: 'Refresh',
-    generated: 'Checked {time}'
+    generated: 'Checked {time}',
+    forbidden: 'You do not have access to this page.'
   },
   page: {
     home: {
