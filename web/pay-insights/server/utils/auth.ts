@@ -97,7 +97,7 @@ export async function requireInsightsUser(event: H3Event): Promise<InsightsUser>
   if (!user) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
-  if (!hasAllowedRole(user.roles, parseAllowedRoles(useRuntimeConfig().allowedRoles))) {
+  if (!canUseApp(user.roles)) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
   return user

@@ -1,13 +1,14 @@
 import type { H3Event } from 'h3'
 import { hasAllowedRole, parseAllowedRoles } from './auth'
 
-/** Entry in `viewRoles` that applies to every report and dashboard without its own entry. */
-const DEFAULT_ENTRY = '*'
+export interface AccessRules {
+  /** Roles that can view every report and dashboard (`allowedRoles` config) */
+  all: string[]
+  /** Extra roles per report / dashboard id (`viewRoles` config) */
+  byId: Map<string, string[]>
+}
 
-/**
- * Parses the `viewRoles` config: `<id>=<role>,<role>;<id>=<role>`.
- * Throws on a malformed entry, so a typo can't quietly leave a report open.
- */
+/** Parses the `viewRoles` config: `<id>=<role>,<role>;<id>=<role>`. Throws on a malformed entry. */
 export function parseViewRoles(value: unknown): Map<string, string[]> {
   const result = new Map<string, string[]>()
   for (const entry of String(value ?? '').split(';').map(part => part.trim()).filter(Boolean)) {
@@ -20,20 +21,26 @@ export function parseViewRoles(value: unknown): Map<string, string[]> {
   return result
 }
 
-/**
- * Whether a user with these roles can view a report or dashboard. Its own entry wins, then `*`.
- * With neither, every app user can view it. An entry with no roles (`nsf=`) lets nobody in.
- */
-export function canView(userRoles: string[], id: string, viewRoles: Map<string, string[]>): boolean {
-  const allowed = viewRoles.get(id) ?? viewRoles.get(DEFAULT_ENTRY)
-  return allowed === undefined || hasAllowedRole(userRoles, allowed)
+function accessRules(): AccessRules {
+  const { allowedRoles, viewRoles } = useRuntimeConfig()
+  return { all: parseAllowedRoles(allowedRoles), byId: parseViewRoles(viewRoles) }
+}
+
+/** A report without its own entry is only for the roles that can view everything. */
+export function canView(userRoles: string[], id: string, rules: AccessRules): boolean {
+  return hasAllowedRole(userRoles, [...rules.all, ...(rules.byId.get(id) ?? [])])
+}
+
+/** Whether these roles can use the app: they can view everything, or at least one report. */
+export function canUseApp(userRoles: string[], rules = accessRules()): boolean {
+  return hasAllowedRole(userRoles, [...rules.all, ...[...rules.byId.values()].flat()])
 }
 
 /** Keeps the reports or dashboards the signed-in user can view. */
 export function filterViewable<T extends { id: string }>(event: H3Event, items: readonly T[]): T[] {
-  const viewRoles = parseViewRoles(useRuntimeConfig().viewRoles)
+  const rules = accessRules()
   const userRoles = event.context.user?.roles ?? []
-  return items.filter(item => canView(userRoles, item.id, viewRoles))
+  return items.filter(item => canView(userRoles, item.id, rules))
 }
 
 /** Throws 403 unless the signed-in user can view this report or dashboard. */

@@ -5,13 +5,13 @@ import nsfHandler from '../../../server/api/v1/dashboards/nsf.get'
 import { reports } from '../../../server/reports'
 import { getReportOrThrow } from '../../../server/utils/runReport'
 import {
-  canView, filterViewable, parseViewRoles, requireViewAccess, viewIdFromPagePath
+  canUseApp, canView, filterViewable, parseViewRoles, requireViewAccess, viewIdFromPagePath
 } from '../../../server/utils/viewAccess'
 
 // Nitro auto-imports these for server files; the test environment does not
 const { config } = vi.hoisted(() => {
   vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
-  return { config: { viewRoles: '' } }
+  return { config: { allowedRoles: '', viewRoles: '' } }
 })
 vi.stubGlobal('filterViewable', filterViewable)
 vi.stubGlobal('requireViewAccess', requireViewAccess)
@@ -26,12 +26,13 @@ function eventFor(roles: string[], params = {}) {
 
 describe('view access', () => {
   beforeEach(() => {
+    config.allowedRoles = 'staff'
     config.viewRoles = 'nsf=finance,ops; service-fees=finance'
   })
 
   it('parses roles per id', () => {
-    expect(Object.fromEntries(parseViewRoles(' nsf = finance, ops ; *=staff;')))
-      .toEqual({ 'nsf': ['finance', 'ops'], '*': ['staff'] })
+    expect(Object.fromEntries(parseViewRoles(' nsf = finance, ops ; service-fees=ops;')))
+      .toEqual({ 'nsf': ['finance', 'ops'], 'service-fees': ['ops'] })
     expect(parseViewRoles('').size).toBe(0)
   })
 
@@ -41,32 +42,42 @@ describe('view access', () => {
     }
   })
 
-  it('uses the own entry, then the default, then lets every app user in', () => {
-    const roles = parseViewRoles('nsf=finance;closed=;*=ops')
-    expect(canView(['finance'], 'nsf', roles)).toBe(true)
-    expect(canView(['ops'], 'nsf', roles)).toBe(false)
-    expect(canView(['ops'], 'other', roles)).toBe(true)
-    expect(canView(['finance'], 'other', roles)).toBe(false)
-    expect(canView(['finance', 'ops'], 'closed', roles)).toBe(false)
-    expect(canView(['staff'], 'other', parseViewRoles('nsf=finance'))).toBe(true)
+  it('lets allowed roles view everything and view roles only their own', () => {
+    const rules = { all: ['staff'], byId: parseViewRoles('nsf=finance') }
+    expect(canView(['staff'], 'nsf', rules)).toBe(true)
+    expect(canView(['staff'], 'other', rules)).toBe(true)
+    expect(canView(['finance'], 'nsf', rules)).toBe(true)
+    expect(canView(['finance'], 'other', rules)).toBe(false)
+    expect(canView(['public_user'], 'nsf', rules)).toBe(false)
+  })
+
+  it('lets a role in either config use the app', () => {
+    expect(canUseApp(['staff'])).toBe(true)
+    expect(canUseApp(['ops'])).toBe(true)
+    expect(canUseApp(['public_user'])).toBe(false)
+    config.allowedRoles = ''
+    expect(canUseApp(['ops'])).toBe(true)
+    expect(canUseApp(['staff'])).toBe(false)
+    config.viewRoles = ''
+    expect(canUseApp(['ops'])).toBe(false)
   })
 
   it('filters lists and throws 403 for a view the user cannot open', () => {
-    const items = [{ id: 'nsf' }, { id: 'open' }]
-    expect(filterViewable(eventFor(['staff']), items)).toEqual([{ id: 'open' }])
-    expect(filterViewable(eventFor(['ops']), items)).toEqual(items)
+    const items = [{ id: 'nsf' }, { id: 'other' }]
+    expect(filterViewable(eventFor(['staff']), items)).toEqual(items)
+    expect(filterViewable(eventFor(['ops']), items)).toEqual([{ id: 'nsf' }])
     expect(() => requireViewAccess(eventFor(['ops']), 'nsf')).not.toThrow()
-    expect(() => requireViewAccess(eventFor(['staff']), 'nsf')).toThrow(expect.objectContaining({ statusCode: 403 }))
+    expect(() => requireViewAccess(eventFor(['ops']), 'other')).toThrow(expect.objectContaining({ statusCode: 403 }))
   })
 
   it('guards the dashboard list, dashboard data and report lookup', async () => {
-    expect(await dashboardsHandler(eventFor(['staff']))).toEqual([])
+    expect(await dashboardsHandler(eventFor(['public_user']))).toEqual([])
     expect(await dashboardsHandler(eventFor(['ops']))).toHaveLength(1)
     const forbidden = { statusCode: 403 }
-    await expect(nsfHandler(eventFor(['staff']))).rejects.toMatchObject(forbidden)
+    await expect(nsfHandler(eventFor(['public_user']))).rejects.toMatchObject(forbidden)
     // Used by both the report API and the CSV export
     const id = 'service-fees'
-    await expect(getReportOrThrow(eventFor(['staff'], { id }))).rejects.toMatchObject(forbidden)
+    await expect(getReportOrThrow(eventFor(['ops'], { id }))).rejects.toMatchObject(forbidden)
     await expect(getReportOrThrow(eventFor(['finance'], { id }))).resolves.toMatchObject({ id })
   })
 

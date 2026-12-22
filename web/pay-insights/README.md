@@ -4,8 +4,8 @@ Read-only ops reports. A single server-side rendered Nuxt app:
 
 - `app/` — pages and layout (uses the `@sbc-connect/nuxt-base` header, footer and theme).
 - `server/routes/auth/` — Keycloak login (authorization code + PKCE), callback and logout.
-- `server/middleware/auth.ts` — every page and `/api` route needs a signed-in user with one of
-  `NUXT_ALLOWED_ROLES`. Pages redirect to login; `/api` returns 401 / 403.
+- `server/middleware/auth.ts` — every page and `/api` route needs a signed-in user with a role in
+  `NUXT_ALLOWED_ROLES` or `NUXT_VIEW_ROLES`. Pages redirect to login; `/api` returns 401 / 403.
 - `server/api/` — data routes. Pages call them with `useFetch`.
 - `server/utils/warehouse.ts` — read-only session and a statement timeout. Use
   `warehouseQuery(sql, params)` with `$1, $2, ...` placeholders only.
@@ -33,16 +33,15 @@ Cloud SQL connector uses IAM auth with the service's own identity, so no passwor
 
 ## Who can view what
 
-- `NUXT_ALLOWED_ROLES` — Keycloak realm roles that can use the app at all, comma-separated. Required: when it
-  is empty, nobody can.
-- `NUXT_VIEW_ROLES` — roles per report or dashboard, by id: `nsf=role1,role2;service-fees=role3;*=role4`.
-  - The id is the last part of the page URL (`/reports/<id>`, `/dashboards/<id>`), including `view-...` reports.
-  - `*` covers every id without its own entry. Without `*`, those are open to every app user.
-  - `nsf=` (no roles) lets nobody in. A malformed value fails every request instead of opening a report.
+- `NUXT_ALLOWED_ROLES` — Keycloak realm roles that can view every report and dashboard: `staff,role1`.
+- `NUXT_VIEW_ROLES` — roles that can only view certain ones, by id: `nsf=role2,role3;service-fees=role2`.
+  The id is the last part of the page URL (`/reports/<id>`, `/dashboards/<id>`), including `view-...` reports.
 
-A role listed in `NUXT_VIEW_ROLES` must also be in `NUXT_ALLOWED_ROLES`. The home page lists only what the
-user can view; pages, API and CSV export return 403 for the rest. Config changes apply after a restart, and
-a change to a user's Keycloak roles applies at their next login.
+A role in either one can sign in. A report not listed in `NUXT_VIEW_ROLES` is only for `NUXT_ALLOWED_ROLES`.
+With both empty, nobody can use the app; a malformed `NUXT_VIEW_ROLES` fails every request.
+
+The home page lists only what the user can view; pages, API and CSV export return 403 for the rest. Config
+changes apply after a restart, and a change to a user's Keycloak roles applies at their next login.
 
 ## Adding a report
 
