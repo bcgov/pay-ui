@@ -179,7 +179,7 @@ const badgeColor: Record<Category, 'error' | 'warning' | 'info' | 'neutral'> = {
       v-else-if="error && !data"
       class="text-red-600"
     >
-      {{ $t('page.nsf.error') }}
+      {{ error.statusCode === 403 ? $t('dashboard.forbidden') : $t('page.nsf.error') }}
     </p>
 
     <template v-else-if="data">

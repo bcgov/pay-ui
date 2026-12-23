@@ -5,6 +5,7 @@ import { NSF_LOOKBACK_DAYS, getNsfDashboard } from '../../../dashboards/nsf'
  * `?lookbackDays=30|90|365|0` (0 = all time), `?refresh=1` to rebuild.
  */
 export default defineEventHandler(async (event) => {
+  requireViewAccess(event, 'nsf')
   const query = getQuery(event)
   const requested = Number(query.lookbackDays ?? 90)
   if (!(NSF_LOOKBACK_DAYS as readonly number[]).includes(requested)) {

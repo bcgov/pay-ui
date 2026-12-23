@@ -3,6 +3,8 @@
  * so a new report can't be added without access control.
  * - Not signed in: pages redirect to Keycloak login, /api returns 401.
  * - Signed in without an allowed role: 403.
+ * - Report and dashboard pages: 403 without a role for that view (NUXT_VIEW_ROLES).
+ *   Their API routes check this themselves, with requireViewAccess().
  */
 const PUBLIC_PREFIXES = ['/auth/', '/_nuxt/', '/__nuxt', '/api/_nuxt_icon/']
 
@@ -22,5 +24,10 @@ export default defineEventHandler(async (event) => {
       return sendRedirect(event, `/auth/login?return=${encodeURIComponent(event.path)}`)
     }
     throw error
+  }
+
+  const viewId = isApi ? undefined : viewIdFromPagePath(path)
+  if (viewId) {
+    requireViewAccess(event, viewId)
   }
 })
