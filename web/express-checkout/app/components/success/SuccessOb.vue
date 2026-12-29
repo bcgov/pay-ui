@@ -21,12 +21,26 @@ const {
 
 const { t, locale } = useI18n()
 
-const dueDateFormatted = computed(() => {
-  if (!overdueDate) { return '' }
+const SUBMIT_BEFORE_DAYS = 5
+
+const dueDate = computed(() => {
+  if (!overdueDate) { return null }
   // pay-api sends UTC without an offset; without the Z, Date would read it as local time.
   const date = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(overdueDate) ? overdueDate : `${overdueDate}Z`)
-  if (Number.isNaN(date.getTime())) { return '' }
+  return Number.isNaN(date.getTime()) ? null : date
+})
+
+function formatPacific(date: Date) {
   return date.toLocaleDateString(locale.value, { dateStyle: 'long', timeZone: 'America/Vancouver' })
+}
+
+const dueDateFormatted = computed(() => dueDate.value ? formatPacific(dueDate.value) : '')
+
+// Empty once the submit-by day has passed, so step 5 never shows a past date.
+const submitByFormatted = computed(() => {
+  if (!dueDate.value) { return '' }
+  const submitBy = new Date(dueDate.value.getTime() - SUBMIT_BEFORE_DAYS * 24 * 60 * 60 * 1000)
+  return submitBy.getTime() < Date.now() ? '' : formatPacific(submitBy)
 })
 const localePath = useLocalePath()
 const store = usePaymentLinkStore()
@@ -119,13 +133,19 @@ async function payByCreditCard() {
               <strong>"{{ payeeName }}"</strong>
             </template>
           </i18n-t>
-          <i18n-t keypath="page.success.ob.steps.step4" tag="li">
-            <template #identifier>
-              <strong v-if="payeeReference">{{ payeeReference }}</strong>
-              <strong v-else class="italic">{{ $t('page.success.ob.identifierPending') }}</strong>
-            </template>
-          </i18n-t>
-          <li>{{ $t('page.success.ob.steps.step5') }}</li>
+          <li>
+            <i18n-t keypath="page.success.ob.steps.step4" tag="span">
+              <template #identifier>
+                <strong v-if="payeeReference">{{ payeeReference }}</strong>
+                <strong v-else class="italic">{{ $t('page.success.ob.identifierPending') }}</strong>
+              </template>
+            </i18n-t>
+            <span class="block">{{ $t('page.success.ob.steps.step4Hint') }}</span>
+          </li>
+          <li v-if="submitByFormatted">
+            {{ $t('page.success.ob.steps.step5', { date: submitByFormatted }) }}
+          </li>
+          <li v-else>{{ $t('page.success.ob.steps.step5NoDate') }}</li>
         </ol>
 
         <div class="mt-6 space-y-2">
