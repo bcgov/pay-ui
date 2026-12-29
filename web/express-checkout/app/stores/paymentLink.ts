@@ -29,7 +29,6 @@ export interface PayInvoice {
   createdOn?: string
   paymentDate?: string
   statusCode?: string
-  /** OB deadline: 23:59:59 Pacific on the due date, as UTC without an offset. */
   overdueDate?: string
   references?: Array<{ invoiceNumber?: string, statusCode?: string }>
   returnUrl?: string

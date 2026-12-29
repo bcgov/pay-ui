@@ -25,7 +25,6 @@ const SUBMIT_BEFORE_DAYS = 5
 
 const dueDate = computed(() => {
   if (!overdueDate) { return null }
-  // pay-api sends UTC without an offset; without the Z, Date would read it as local time.
   const date = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(overdueDate) ? overdueDate : `${overdueDate}Z`)
   return Number.isNaN(date.getTime()) ? null : date
 })
@@ -36,12 +35,9 @@ function formatPacific(date: Date) {
 
 const dueDateFormatted = computed(() => dueDate.value ? formatPacific(dueDate.value) : '')
 
-// Empty once the submit-by day has passed, so step 5 never shows a past date.
-const submitByFormatted = computed(() => {
-  if (!dueDate.value) { return '' }
-  const submitBy = new Date(dueDate.value.getTime() - SUBMIT_BEFORE_DAYS * 24 * 60 * 60 * 1000)
-  return submitBy.getTime() < Date.now() ? '' : formatPacific(submitBy)
-})
+const submitByFormatted = computed(() => dueDate.value
+  ? formatPacific(new Date(dueDate.value.getTime() - SUBMIT_BEFORE_DAYS * 24 * 60 * 60 * 1000))
+  : '')
 const localePath = useLocalePath()
 const store = usePaymentLinkStore()
 const payLink = usePayLink()

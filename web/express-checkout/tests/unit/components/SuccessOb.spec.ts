@@ -18,7 +18,6 @@ describe('SuccessOb due date', () => {
   })
 
   it('shows the Pacific due date from a UTC overdueDate without an offset', async () => {
-    // 23:59:59 Pacific on Dec 15 (BC is on permanent UTC-7), as pay-api stores it.
     const wrapper = await mount('2026-12-16T06:59:59')
     expect(wrapper.text()).toContain('Must be paid by December 15, 2026')
     expect(wrapper.text()).toContain('or this transaction will be cancelled')
@@ -33,11 +32,10 @@ describe('SuccessOb due date', () => {
     expect(wrapper.text()).not.toContain('Submit your payment for the balance due')
   })
 
-  it('drops the submit-by date once it has passed', async () => {
+  it('keeps the submit-by date after it has passed', async () => {
     vi.setSystemTime(new Date('2026-12-12T18:00:00Z'))
     const wrapper = await mount('2026-12-16T06:59:59')
-    expect(wrapper.text()).toContain('Submit your payment for the balance due')
-    expect(wrapper.text()).not.toContain('Submit your payment before')
+    expect(wrapper.text()).toContain('Submit your payment before December 10, 2026')
   })
 
   it('drops the submit-by date without a due date', async () => {
