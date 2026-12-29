@@ -127,11 +127,13 @@ export default {
           step1: 'Sign in to your financial institution\'s online banking website or app',
           step2: 'Go to the bill payment page',
           step3: 'Add {payee} as payee',
-          step4: 'Enter this payment identifier as the account number: {identifier}',
-          step5: 'Submit your payment for the balance due'
+          step4: 'Make sure this payment identifier is entered exactly: {identifier}',
+          step4Hint: '(Your bank may label this field \'account number\' or \'customer number\')',
+          step5: 'Submit your payment before {date}, because payments take time to process.',
+          step5NoDate: 'Submit your payment for the balance due'
         },
         downloadInvoice: 'Download Invoice',
-        completeNow: 'Would you like to complete transactions immediately?',
+        completeNow: 'Would you like to complete this transaction immediately?',
         payByCC: 'Pay by credit card',
         switching: 'Redirecting…'
       },
