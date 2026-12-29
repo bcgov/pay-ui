@@ -33,6 +33,19 @@ export default {
       PAD: 'Pre-Authorized Debit',
       CREDIT: 'Account Credit'
     },
+    RoutingSlipEventType: {
+      CREATED: 'Routing Slip Created',
+      STATUS_CHANGE: 'Status updated to: {status}',
+      REFUND_STATUS_CHANGE: 'Status updated to: {status}',
+      TRANSACTION_ADDED: 'Transaction Added',
+      TRANSACTION_REFUNDED: 'Transaction Refunded',
+      LINKED: 'Routing Slip Linked',
+      BALANCE_CHANGE: 'Balance Updated',
+      REFUND_PROCESSED: 'Refund Processed',
+      WRITE_OFF_PROCESSED: 'Write Off Processed',
+      VOID_PROCESSED: 'Void Processed',
+      COMMENT: 'Comment: {comment}'
+    },
     SlipStatus: {
       ACTIVE: 'Active',
       COMPLETE: 'Complete',
@@ -285,6 +298,17 @@ export default {
       routingSlipTransaction: {
         title: 'Routing Slip Transaction',
         description: 'Manage, track and view the routing slip\'s transactions'
+      },
+      routingSlipHistory: {
+        title: 'Routing Slip History',
+        date: 'Date',
+        activity: 'Activity',
+        amount: 'Amount',
+        updatedBy: 'Updated by',
+        balance: 'Balance: {amount}',
+        systemUpdate: 'System Update',
+        loading: 'Loading routing slip history...',
+        empty: 'No routing slip history.'
       }
     },
     home: {

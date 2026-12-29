@@ -74,8 +74,11 @@ export default defineNuxtConfig({
     // Server-only values. Never exposed to the browser.
     // Full Content-Security-Policy header value (NUXT_CSP_EXTRA), set by server/middleware/00.csp.ts
     cspExtra: '',
-    // Comma-separated Keycloak realm roles allowed to use the app.
-    allowedRoles: 'staff',
+    // Comma-separated Keycloak realm roles that can view every report and dashboard
+    allowedRoles: '',
+    // Roles that can only view certain reports / dashboards, by id: `nsf=role1,role2;service-fees=role3`
+    // (server/utils/viewAccess.ts). With both empty, nobody can use the app.
+    viewRoles: '',
     // Keycloak client for the server-side login (public client + PKCE).
     // idpClientSecret is optional — only set it if the client is made confidential.
     idpClientid: '',
@@ -98,6 +101,16 @@ export default defineNuxtConfig({
       database: 'warehouse',
       statementTimeoutMs: '30000',
       views: ''
+    },
+    cfs: {
+      // CFS (CAS) API, read-only GETs (server/utils/cfs.ts). Same values pay-api runs with.
+      // Empty baseUrl: CAS checks are skipped and results are marked unchecked.
+      baseUrl: '',
+      clientId: '',
+      clientSecret: '',
+      payConnector: '',
+      timeoutMs: '30000',
+      concurrency: '5'
     },
     public: {
       // Same names as the other Connect apps (pay-ui, express-checkout)

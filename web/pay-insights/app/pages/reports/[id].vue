@@ -14,6 +14,7 @@ const ALL = '__all__'
 const CUSTOM_PERIOD = 'custom'
 const PAGE_SIZE = 50
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
@@ -85,6 +86,13 @@ function setPeriod(filter: { key: string, from?: string, to?: string }, value: u
 function setPeriodDate(key: string, value: string | number) {
   setQuery({ [key]: String(value) || undefined })
 }
+
+const errorText = computed(() => {
+  if (error.value?.statusCode === 403) {
+    return t('dashboard.forbidden')
+  }
+  return [400, 404].includes(error.value?.statusCode ?? 0) ? error.value?.statusMessage : t('page.report.error')
+})
 
 const filters = computed(() => (data.value?.filters ?? []).map(filter => ({
   ...filter,
@@ -220,7 +228,7 @@ const exportUrl = computed(() => {
       v-else-if="error"
       class="text-red-600"
     >
-      {{ [400, 404].includes(error.statusCode ?? 0) ? error.statusMessage : $t('page.report.error') }}
+      {{ errorText }}
     </p>
 
     <template v-else-if="data">

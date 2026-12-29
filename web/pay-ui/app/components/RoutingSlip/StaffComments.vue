@@ -21,6 +21,10 @@ const props = withDefaults(defineProps<Props>(), {
   maxLength: 2000
 })
 
+const emit = defineEmits<{
+  commentAdded: []
+}>()
+
 const textareaRef = useTemplateRef<HTMLTextAreaElement>('textareaRef')
 
 const state = reactive({
@@ -115,6 +119,7 @@ async function save(): Promise<void> {
 
   try {
     await payApi.updateRoutingSlipComments(data, props.identifier)
+    emit('commentAdded')
     state.comment = ''
     state.errorMessage = ''
     toast.add({
